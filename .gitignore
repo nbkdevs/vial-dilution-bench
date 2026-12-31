@@ -1,0 +1,13 @@
+node_modules/
+dist/
+build/
+target/
+*.gem
+*.vsix
+*.zip
+*.apk
+__pycache__/
+*.egg-info/
+.dart_tool/
+.pub-cache/
+.DS_Store

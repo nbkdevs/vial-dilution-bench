@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vial Dilution &amp; Stock Bench</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --accent:#38bdf8; --text:#f1f5f9; --muted:#94a3b8; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding:24px; }
+    .wrap { max-width:780px; margin:0 auto; }
+    h1 { margin:0 0 6px; font-size:1.75rem; }
+    .sub { color:var(--muted); margin:0 0 20px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; background:var(--card); padding:20px; border-radius:14px; }
+    label { display:flex; flex-direction:column; gap:6px; font-size:0.9rem; color:var(--muted); }
+    input { padding:10px 12px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:var(--text); font-size:1rem; }
+    .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-top:18px; }
+    .kpi { background:var(--card); padding:16px; border-radius:12px; border-left:3px solid var(--accent); }
+    .kpi .k { font-size:0.8rem; color:var(--muted); }
+    .kpi .v { font-size:1.35rem; font-weight:700; margin-top:4px; }
+    .note { margin-top:20px; padding:14px; background:#172554; border-radius:10px; font-size:0.88rem; color:#cbd5e1; }
+    a { color:var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Vial Dilution &amp; Stock Bench</h1>
+    <p class="sub">In-vitro stock concentration &amp; micro-tube aliquot planner for analytical laboratories.</p>
+    <div class="grid">
+      <label>Lyophilized Mass (mg)<input id="mass" type="number" step="0.1" value="10" /></label>
+      <label>Solvent Volume (mL)<input id="vol" type="number" step="0.1" value="2" /></label>
+      <label>Aliquot Tube Size (µL)<input id="aliq" type="number" step="10" value="250" /></label>
+      <label>Molecular Weight (Da, optional)<input id="mw" type="number" step="0.1" value="1419.5" /></label>
+    </div>
+    <div class="cards" id="out"></div>
+    <div class="note">
+      <strong>Laboratory Notice:</strong> For laboratory research use only. Not medical advice.<br/>
+      Reference catalog: <a href="https://www.usapeptidedepot.com/" target="_blank" rel="noopener">research peptides USA</a> ·
+      <a href="https://github.com/nbkdevs/vial-dilution-bench" target="_blank" rel="noopener">GitHub Source</a>
+    </div>
+  </div>
+  <script type="module">
+    import { computeBenchPlan } from "./bench.js";
+    const els = ["mass","vol","aliq","mw"].map(id => document.getElementById(id));
+    const out = document.getElementById("out");
+    function render() {
+      try {
+        const r = computeBenchPlan({ vialMassMg: Number(els[0].value), solventMl: Number(els[1].value), aliquotUl: Number(els[2].value), mwDa: Number(els[3].value) || 0 });
+        const items = [
+          ["Stock Concentration", r.mgPerMl + " mg/mL"],
+          ["Micro-Concentration", r.ugPerUl + " µg/µL"],
+          ["Full Aliquot Tubes", String(r.fullAliquots)],
+          ["Mass per Aliquot", r.massPerAliquotUg + " µg"],
+          ["Remainder Volume", r.remainderUl + " µL"],
+          ["Molarity", r.molarityUm ? r.molarityUm + " µM" : "—"],
+        ];
+        out.innerHTML = items.map(([k,v]) => '<div class="kpi"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>').join("");
+      } catch (e) {
+        out.innerHTML = '<div class="kpi"><div class="k">Input error</div><div class="v">' + e.message + '</div></div>';
+      }
+    }
+    els.forEach(el => el.addEventListener("input", render));
+    render();
+  </script>
+</body>
+</html>
